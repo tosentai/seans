@@ -72,7 +72,7 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
   text-size-adjust:100%; -webkit-text-size-adjust:100%; }
 .sns, .sns *{box-sizing:border-box;}
 .sns :focus-visible{outline:2px solid var(--marquee); outline-offset:2px;}
-.sns-wrap{max-width:880px; margin:0 auto;}
+.sns-wrap{max-width:1160px; margin:0 auto;}
 
 /* ---- шапка-маркіза ---- */
 .sns-head{border:1px solid var(--line); background:var(--hall2); border-radius:3px;
@@ -101,7 +101,7 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
 .sns-msg{font-size:14.5px; color:#E3A0A0; margin:10px 0 0; line-height:1.45;}
 
 /* ---- фільтри ---- */
-.sns-tabs{display:flex; gap:30px; border-bottom:1px solid var(--line); margin:clamp(22px, 4vw, 30px) 0 0;}
+.sns-tabs{display:flex; align-items:flex-end; gap:30px; border-bottom:1px solid var(--line); margin:clamp(22px, 4vw, 30px) 0 0;}
 .sns-tab{background:none; border:none; cursor:pointer; padding:0 0 14px; color:#9A88B5;
   font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:.14em; text-transform:uppercase; border-bottom:2px solid transparent; margin-bottom:-1px;}
 .sns-tab[data-on="1"]{color:var(--marquee); border-bottom-color:var(--marquee);}
@@ -113,8 +113,21 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
   font-family:'IBM Plex Sans',sans-serif; font-size:16px; padding:9px 14px; width:220px; max-width:100%;}
 .sns-search::placeholder{color:#6B5C82;}
 
+/* ---- перемикач вигляду (на панелі вкладок) ---- */
+.sns-view{margin:0 0 11px auto; flex:none; display:flex; align-items:center; gap:8px;
+  background:none; border:1px solid var(--line); border-radius:2px; color:#9A88B5; cursor:pointer;
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.11em; text-transform:uppercase;
+  padding:7px 12px;}
+.sns-view:hover{color:var(--marquee); border-color:var(--marquee);}
+.sns-view[data-on="1"]{color:var(--marquee); border-color:rgba(245,185,66,.45);}
+.sns-view i{display:flex; flex-direction:column; gap:2px; width:13px; flex:none;}
+.sns-view i::before,.sns-view i::after{content:''; display:block; height:2px; background:currentColor; border-radius:1px;}
+.sns-view i::before{opacity:.9;} .sns-view i::after{opacity:.55;}
+.sns-view[data-on="1"] i{gap:1px;}
+.sns-view[data-on="1"] i::before,.sns-view[data-on="1"] i::after{height:1.5px; opacity:.85;}
+
 /* ---- квиток ---- */
-.sns-ticket{display:flex; background:var(--stub); color:var(--ink); border-radius:3px; margin-bottom:14px; position:relative; overflow:hidden;
+.sns-ticket{display:flex; background:var(--stub); color:var(--ink); border-radius:3px; margin-bottom:0; position:relative; overflow:hidden;
   background-image:repeating-linear-gradient(0deg, rgba(42,30,26,.035) 0 1px, transparent 1px 3px);
   animation:sns-print .42s cubic-bezier(.2,.8,.3,1) both;}
 @keyframes sns-print{from{opacity:0; transform:translateY(-14px) scaleY(.9); transform-origin:top}to{opacity:1; transform:none}}
@@ -188,6 +201,29 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
   font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding:6px 0 0; text-decoration:underline;}
 .sns-out:hover{color:var(--marquee);}
 
+/* ---- сітка квитків ---- */
+.sns-list{display:grid; gap:14px; align-items:start;}
+@media (min-width:900px){ .sns-list{grid-template-columns:1fr 1fr;} }
+@media (min-width:1080px){ .sns-list[data-dense="1"]{grid-template-columns:repeat(3,1fr);} }
+
+/* ---- щільний режим ---- */
+.sns-list[data-dense="1"]{gap:8px;}
+.sns-list[data-dense="1"] .sns-stub,
+.sns-list[data-dense="1"] .sns-rule,
+.sns-list[data-dense="1"] .sns-orig,
+.sns-list[data-dense="1"] .sns-stamp,
+.sns-list[data-dense="1"] .sns-genre{display:none;}
+.sns-list[data-dense="1"] .sns-body{padding:10px 14px 11px;}
+.sns-list[data-dense="1"] .sns-name{font-size:17.5px; padding-right:30px;}
+.sns-list[data-dense="1"] .sns-meta{margin:5px 0 0; font-size:11px; gap:4px 9px;}
+.sns-list[data-dense="1"] .sns-acts{margin-top:9px; gap:8px 10px;}
+.sns-list[data-dense="1"] .sns-act{font-size:12.5px; padding:6px 11px; letter-spacing:.06em;}
+.sns-list[data-dense="1"] .sns-star{font-size:16px; padding:1px 2px;}
+.sns-list[data-dense="1"] .sns-del{font-size:12px; padding:6px 8px;}
+.sns-list[data-dense="1"] .sns-edit{font-size:17.5px;}
+.sns-list[data-dense="1"] .sns-ticket{animation-duration:.2s;}
+.sns-list[data-dense="1"] .sns-ticket[data-confirm="1"] .sns-name{padding-right:0; padding-top:24px;}
+
 /* ---- планшет ---- */
 @media (max-width:760px){
   .sns-tabs{gap:22px;}
@@ -207,6 +243,9 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
 
   .sns-tabs{gap:0;}
   .sns-tab{flex:1; text-align:center; font-size:17px; padding-bottom:12px;}
+  .sns-view{margin-bottom:9px; padding:6px 10px; font-size:11px; gap:6px;}
+  .sns-view span{display:none;}
+  .sns-view i{width:14px;}
   .sns-tools{gap:8px; margin:16px 0 20px;}
   .sns-search{order:-1; width:100%; margin-left:0; padding:12px 14px;}
   .sns-chip{flex:1 1 auto; text-align:center;}
@@ -242,6 +281,10 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
   .sns-act{padding:12px 16px;}
   .sns-del{padding:10px 12px; font-size:14px;}
   .sns-tab{padding-bottom:16px;}
+  .sns-view{padding:9px 12px;}
+  .sns-list[data-dense="1"] .sns-act{padding:9px 13px;}
+  .sns-list[data-dense="1"] .sns-star{font-size:19px; padding:4px 3px;}
+  .sns-list[data-dense="1"] .sns-del{padding:8px 10px;}
 }
 
 /* ---- телефон у горизонтальній орієнтації ---- */
@@ -264,6 +307,7 @@ export default function Seans() {
   const [tab, setTab] = useState("todo");
   const [kind, setKind] = useState("all");
   const [q, setQ] = useState("");
+  const [dense, setDense] = useState(() => localStorage.getItem("sns-dense") === "1");
   const [editId, setEditId] = useState(null);
   const [editVal, setEditVal] = useState("");
   const [confirmId, setConfirmId] = useState(null);
@@ -275,6 +319,11 @@ export default function Seans() {
   const [joinCode, setJoinCode] = useState("");
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
+
+  // запамʼятовуємо режим перегляду
+  useEffect(() => {
+    localStorage.setItem("sns-dense", dense ? "1" : "0");
+  }, [dense]);
 
   // хто зайшов
   useEffect(
@@ -576,7 +625,7 @@ export default function Seans() {
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && join()}
-                  placeholder="вставте код"
+                  placeholder="встав код"
                   autoComplete="off"
                   autoCapitalize="off"
                   autoCorrect="off"
@@ -601,6 +650,16 @@ export default function Seans() {
           </button>
           <button className="sns-tab" data-on={tab === "seen" ? 1 : 0} onClick={() => setTab("seen")}>
             Переглянуто
+          </button>
+          <button
+            className="sns-view"
+            data-on={dense ? 1 : 0}
+            onClick={() => setDense(!dense)}
+            aria-pressed={dense}
+            title={dense ? "Показати квитки повністю" : "Стиснути квитки"}
+          >
+            <i />
+            <span>{dense ? "детально" : "щільно"}</span>
           </button>
         </nav>
 
@@ -638,103 +697,107 @@ export default function Seans() {
           </div>
         )}
 
-        {shown.map((i) => (
-          <article
-            key={i.id}
-            className="sns-ticket"
-            data-seen={i.watched ? 1 : 0}
-            data-confirm={confirmId === i.id ? 1 : 0}
-          >
-            <div className="sns-stub">
-              <span className="sns-serial">{i.id.toUpperCase()}</span>
-              <span className="sns-hole" />
-            </div>
-            <div className="sns-body">
-              <button
-                className="sns-del"
-                aria-label="Видалити квиток"
-                onClick={() => (confirmId === i.id ? remove(i.id) : askRemove(i.id))}
-              >
-                {confirmId === i.id ? "точно видалити?" : "✕"}
-              </button>
-
-              {editId === i.id ? (
-                <input
-                  className="sns-edit"
-                  autoFocus
-                  value={editVal}
-                  onChange={(e) => setEditVal(e.target.value)}
-                  onBlur={() => saveTitle(i.id)}
-                  onKeyDown={(e) => e.key === "Enter" && saveTitle(i.id)}
-                  placeholder="Назва"
-                />
-              ) : (
-                <h2
-                  className="sns-name"
-                  onClick={() => {
-                    setEditId(i.id);
-                    setEditVal(i.title === "Без назви" ? "" : i.title);
-                  }}
-                  title="Натисніть, щоб змінити назву"
+        <div className="sns-list" data-dense={dense ? 1 : 0}>
+          {shown.map((i) => (
+            <article
+              key={i.id}
+              className="sns-ticket"
+              data-seen={i.watched ? 1 : 0}
+              data-confirm={confirmId === i.id ? 1 : 0}
+            >
+              <div className="sns-stub">
+                <span className="sns-serial">{i.id.toUpperCase()}</span>
+                <span className="sns-hole" />
+              </div>
+              <div className="sns-body">
+                <button
+                  className="sns-del"
+                  aria-label="Видалити квиток"
+                  onClick={() => (confirmId === i.id ? remove(i.id) : askRemove(i.id))}
                 >
-                  {i.title}
-                </h2>
-              )}
-              {i.original && <p className="sns-orig">{i.original}</p>}
+                  {confirmId === i.id ? "точно видалити?" : "✕"}
+                </button>
 
-              <div className="sns-meta">
-                <span>{KIND_LABEL[i.kind]}</span>
-                {i.year && <span>{i.year}</span>}
-                {i.runtime && <span>{i.runtime}</span>}
-                {i.imdb && <span>IMDb {i.imdb}</span>}
-                {i.genres.map((g) => (
-                  <span key={g}>{g}</span>
-                ))}
-                {names.length > 1 && i.by && <span>· додав {i.by}</span>}
-              </div>
-
-              <hr className="sns-rule" />
-
-              <div className="sns-acts">
-                {i.watched ? (
-                  <>
-                    <button className="sns-act" onClick={() => toggle(i.id)}>
-                      Повернути в чергу
-                    </button>
-                    <span className="sns-meta" style={{ margin: 0 }}>
-                      {i.watchedAt ? fmt(i.watchedAt) : ""}
-                      {names.length > 1 && i.seenBy ? ` · ${i.seenBy}` : ""}
-                    </span>
-                    <span className="sns-stars">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <button
-                          key={n}
-                          className="sns-star"
-                          data-on={n <= i.rating ? 1 : 0}
-                          onClick={() => rate(i.id, n)}
-                          aria-label={`Оцінка ${n}`}
-                        >
-                          ★
-                        </button>
-                      ))}
-                    </span>
-                  </>
+                {editId === i.id ? (
+                  <input
+                    className="sns-edit"
+                    autoFocus
+                    value={editVal}
+                    onChange={(e) => setEditVal(e.target.value)}
+                    onBlur={() => saveTitle(i.id)}
+                    onKeyDown={(e) => e.key === "Enter" && saveTitle(i.id)}
+                    placeholder="Назва"
+                  />
                 ) : (
-                  <>
-                    <button className="sns-act" data-key="1" onClick={() => toggle(i.id)}>
-                      Переглянув
-                    </button>
-                    <span className="sns-meta" style={{ margin: 0 }}>
-                      додано {fmt(i.addedAt)}
-                    </span>
-                  </>
+                  <h2
+                    className="sns-name"
+                    onClick={() => {
+                      setEditId(i.id);
+                      setEditVal(i.title === "Без назви" ? "" : i.title);
+                    }}
+                    title="Натисніть, щоб змінити назву"
+                  >
+                    {i.title}
+                  </h2>
                 )}
-              </div>
+                {i.original && <p className="sns-orig">{i.original}</p>}
 
-              {i.watched && <span className="sns-stamp">ПЕРЕГЛЯНУТО</span>}
-            </div>
-          </article>
-        ))}
+                <div className="sns-meta">
+                  <span>{KIND_LABEL[i.kind]}</span>
+                  {i.year && <span>{i.year}</span>}
+                  {i.runtime && <span>{i.runtime}</span>}
+                  {i.imdb && <span>IMDb {i.imdb}</span>}
+                  {i.genres.map((g) => (
+                    <span key={g} className="sns-genre">
+                      {g}
+                    </span>
+                  ))}
+                  {names.length > 1 && i.by && <span>· додав {i.by}</span>}
+                </div>
+
+                <hr className="sns-rule" />
+
+                <div className="sns-acts">
+                  {i.watched ? (
+                    <>
+                      <button className="sns-act" onClick={() => toggle(i.id)}>
+                        Повернути в чергу
+                      </button>
+                      <span className="sns-meta" style={{ margin: 0 }}>
+                        {i.watchedAt ? fmt(i.watchedAt) : ""}
+                        {names.length > 1 && i.seenBy ? ` · ${i.seenBy}` : ""}
+                      </span>
+                      <span className="sns-stars">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            className="sns-star"
+                            data-on={n <= i.rating ? 1 : 0}
+                            onClick={() => rate(i.id, n)}
+                            aria-label={`Оцінка ${n}`}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <button className="sns-act" data-key="1" onClick={() => toggle(i.id)}>
+                        Переглянув
+                      </button>
+                      <span className="sns-meta" style={{ margin: 0 }}>
+                        додано {fmt(i.addedAt)}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {i.watched && <span className="sns-stamp">ПЕРЕГЛЯНУТО</span>}
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );
