@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Квиток">
+  <rect width="32" height="32" rx="6.5" fill="#17101F"/>
+  <g transform="rotate(-18 16 16)">
+    <rect x="3" y="7.5" width="26" height="17" rx="2.2" fill="#EFE7D6"/>
+    <path d="M3 9.7A2.2 2.2 0 0 1 5.2 7.5H11v17H5.2A2.2 2.2 0 0 1 3 22.3Z" fill="#F5B942"/>
+    <circle cx="11" cy="7.5" r="2.8" fill="#17101F"/>
+    <circle cx="11" cy="24.5" r="2.8" fill="#17101F"/>
+    <path d="M11 12v8" stroke="#17101F" stroke-width="1.3" stroke-linecap="round"
+          stroke-dasharray="0.1 2.4" opacity=".5"/>
+  </g>
+</svg>
