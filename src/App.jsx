@@ -1298,12 +1298,8 @@ export default function Seans() {
             <Recommendations
               key={`${user.uid}:${listId}`}
               user={user}
-              tickets={items.filter((item) => !item.watched).slice(0, 75).map((item) => ({
-                title: item.title?.slice(0, 160),
-                year: item.year,
-                category: catLabel(item.form, item.style),
-                genres: item.genres.slice(0, 3),
-              }))}
+              items={items}
+              categoryLabel={catLabel}
             />
           )}
 

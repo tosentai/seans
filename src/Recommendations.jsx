@@ -8,7 +8,7 @@ const errors = {
   timeout: "Кінопомічник відповідає надто довго. Спробуйте ще раз.",
 };
 
-export default function Recommendations({ user, tickets }) {
+export default function Recommendations({ user, items, categoryLabel }) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
@@ -29,10 +29,19 @@ export default function Recommendations({ user, tickets }) {
 
     try {
       const token = await user.getIdToken();
+      const tickets = items.filter((item) => !item.watched).slice(0, 75).map((item) => ({
+        title: item.title?.slice(0, 160),
+        year: item.year,
+        category: categoryLabel(item.form, item.style),
+        genres: item.genres.slice(0, 3),
+      }));
+      const library = items.map(({ tmdbId, form, watched, title, original, year }) =>
+        tmdbId ? { tmdbId, form, watched } : { form, watched, title, original, year }
+      );
       const response = await fetch("/api/recommend", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ question: question.trim(), tickets }),
+        body: JSON.stringify({ question: question.trim(), tickets, library }),
         signal: controller.signal,
       });
       const result = await response.json();
@@ -57,7 +66,7 @@ export default function Recommendations({ user, tickets }) {
           <input
             id="sns-recommend-question"
             className="sns-input"
-            placeholder="Наприклад, щось легке на вечір із моєї каси"
+            placeholder="Наприклад, фільми з Джонні Деппом поза моєю касою"
             maxLength={500}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}

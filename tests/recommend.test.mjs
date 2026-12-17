@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { recommend } from "../api/recommend.js";
 
-const settings = { OPENROUTER_API_KEY: "test-secret", VITE_FB_API_KEY: "test-firebase" };
+const settings = {
+  OPENROUTER_API_KEY: "test-secret",
+  VITE_FB_API_KEY: "test-firebase",
+  VITE_TMDB_KEY: "test-tmdb",
+};
+
+function modelResponse(result) {
+  return Response.json({ choices: [{ message: { content: JSON.stringify(result) } }] });
+}
 
 function request(body, authorization = "Bearer firebase-token") {
   return new Request("http://localhost/api/recommend", {
@@ -50,7 +58,7 @@ test("sends only recommendation fields to OpenRouter and returns its answer", as
       question: "Що подивитися?",
       queue: [{ title: "Віднесені привидами", year: "2001", category: "АНІМЕ-ФІЛЬМ", genres: ["фентезі"] }],
     });
-    return Response.json({ choices: [{ message: { content: "Віднесені привидами" } }] });
+    return modelResponse({ person: null, scope: "inside", format: null, answer: "Віднесені привидами" });
   });
 
   const response = await recommend(request({
@@ -66,4 +74,77 @@ test("sends only recommendation fields to OpenRouter and returns its answer", as
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { answer: "Віднесені привидами" });
+});
+
+test("uses TMDB cast and excludes watched and legacy tickets for an actor request outside the library", async (context) => {
+  context.mock.method(globalThis, "fetch", (url, options) => {
+    const { hostname, pathname, searchParams } = new URL(url);
+    if (hostname === "identitytoolkit.googleapis.com") {
+      return Response.json({ users: [{ localId: "user" }] });
+    }
+    if (hostname === "openrouter.ai") {
+      const payload = JSON.parse(options.body);
+      assert.equal(JSON.parse(payload.messages[1].content).requestedScope, "outside");
+      return modelResponse({
+        person: "Johnny Depp",
+        scope: "inside",
+        format: null,
+        answer: "Форрест Гамп",
+      });
+    }
+    assert.equal(hostname, "api.themoviedb.org");
+    assert.equal(searchParams.get("api_key"), "test-tmdb");
+    if (pathname === "/3/search/person") {
+      assert.equal(searchParams.get("query"), "Johnny Depp");
+      return Response.json({ results: [{ id: 85, name: "Джонні Депп", original_name: "Johnny Depp" }] });
+    }
+    assert.equal(pathname, "/3/person/85/combined_credits");
+    return Response.json({
+      cast: [
+        { id: 22, media_type: "movie", title: "Прокляття «Чорної перлини»", vote_count: 10 },
+        { id: 162, media_type: "movie", title: "Едвард Руки-ножиці", vote_count: 9 },
+        { id: 118, media_type: "movie", title: "Чарлі і шоколадна фабрика", release_date: "2005-07-01" },
+      ],
+      crew: [{ id: 13, media_type: "movie", title: "Форрест Гамп" }],
+    });
+  });
+
+  const response = await recommend(request({
+    question: "підскажи шо подивитись з джоні депом, з того шо немає в моїй касі",
+    tickets: [{ title: "Форрест Гамп" }],
+    library: [
+      { tmdbId: 22, form: "movie", watched: true },
+      { title: "Едвард Руки ножиці", form: "movie" },
+      { tmdbId: 118, form: "series" },
+    ],
+  }), settings);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    answer: "Поза цією касою · Джонні Депп · за даними TMDB\n1. «Чарлі і шоколадна фабрика» (2005)",
+  });
+});
+
+test("reports no confirmed actor match in the queue instead of repeating the model's guess", async (context) => {
+  context.mock.method(globalThis, "fetch", (url) => {
+    if (url.includes("identitytoolkit.googleapis.com")) {
+      return Response.json({ users: [{ localId: "user" }] });
+    }
+    if (url.includes("openrouter.ai")) {
+      return modelResponse({ person: "Johnny Depp", scope: "inside", format: null, answer: "Дюна" });
+    }
+    if (url.includes("/search/person")) {
+      return Response.json({ results: [{ id: 85, name: "Johnny Depp" }] });
+    }
+    return Response.json({ cast: [{ id: 22, media_type: "movie", title: "Пірати Карибського моря" }] });
+  });
+
+  const response = await recommend(request({
+    question: "Що є у касі з Джонні Деппом?",
+    tickets: [{ title: "Дюна" }],
+    library: [{ tmdbId: 438631, form: "movie" }, { tmdbId: 22, form: "movie", watched: true }],
+  }), settings);
+
+  assert.equal(response.status, 200);
+  assert.match((await response.json()).answer, /У черзі цієї каси немає підтверджених/);
 });

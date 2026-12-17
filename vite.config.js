@@ -34,5 +34,5 @@ function recommendations(settings) {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), recommendations(loadEnv(mode, cwd(), ['VITE_FB_API_KEY', 'OPENROUTER_']))],
+  plugins: [react(), recommendations(loadEnv(mode, cwd(), ['VITE_FB_API_KEY', 'VITE_TMDB_KEY', 'OPENROUTER_']))],
 }))
