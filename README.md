@@ -1,12 +1,13 @@
-# React + Vite
+# Сеанс
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Квитки на фільми, серіали та аніме. Каси зберігаються у Firestore, вхід через Google.
 
-Currently, two official plugins are available:
+## ШІ-кінопомічник
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+1. Створіть `.env.local` у корені проєкту і задайте `OPENROUTER_API_KEY`. За потреби задайте `OPENROUTER_MODEL`. Типова модель — `nvidia/nemotron-3.5-lightning:free`.
+2. Запустіть `npm ci`, потім `npm run dev`.
+3. Увійдіть через Google і відкрийте «ШІ-кінопомічник» у потрібній касі. Помічник отримує запит і назви, роки, категорії та жанри до 75 квитків із черги.
 
-## Expanding the ESLint configuration
+`/api/recommend` перевіряє Firebase ID-токен через `VITE_FB_API_KEY` і викликає OpenRouter із сервера. На Vercel маршрут доступний як функція з `api/recommend.js`. Задайте `OPENROUTER_API_KEY` і наявний `VITE_FB_API_KEY` у змінних середовища проєкту. Для статичного хостингу потрібен сервер, який обслуговує цей маршрут.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Для локальної перевірки зібраної версії використовуйте `npm run build` та `npm run preview`.

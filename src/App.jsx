@@ -4,6 +4,7 @@ import {
   collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, getDoc, addDoc, arrayUnion,
 } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firebase";
+import Recommendations from "./Recommendations";
 
 /* Квиток описують дві незалежні характеристики:
    form  — фільм чи серіал
@@ -238,6 +239,12 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
 .sns-btn:hover{background:#FFC85C;}
 .sns-btn:disabled{opacity:.45; cursor:default;}
 .sns-msg{font-size:14.5px; color:#E3A0A0; margin:10px 0 0; line-height:1.45;}
+.sns-recommend{margin-top:18px; border-top:1px solid var(--line); padding-top:14px;}
+.sns-recommend summary{color:var(--marquee); cursor:pointer; width:fit-content; padding:4px 0;}
+.sns-recommend form{margin-top:12px;}
+.sns-recommend .sns-slot{margin-top:8px;}
+.sns-recommend-hint{color:#9A88B5; font-size:13px; margin:8px 0 0;}
+.sns-recommend-answer{white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; margin:14px 0 0;}
 
 /* ---- фільтри ---- */
 .sns-tabs{display:flex; align-items:flex-end; gap:30px; border-bottom:1px solid var(--line); margin:clamp(22px, 4vw, 30px) 0 0;}
@@ -605,7 +612,7 @@ html,body,#root{margin:0; padding:0; background:#17101F; overflow-x:hidden;}
 
 export default function Seans() {
   const [items, setItems] = useState([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedListId, setLoadedListId] = useState(null);
   const [input, setInput] = useState("");
   const [adding, setAdding] = useState(false);
   const [results, setResults] = useState([]);
@@ -627,6 +634,7 @@ export default function Seans() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [listId, setListId] = useState(null);
+  const loaded = Boolean(listId && loadedListId === listId);
   const [myLists, setMyLists] = useState([]);
   const [listInfo, setListInfo] = useState(null);
   const [panel, setPanel] = useState(false);
@@ -672,7 +680,7 @@ export default function Seans() {
       setListId(null);
       setMyLists([]);
       setItems([]);
-      setLoaded(false);
+      setLoadedListId(null);
       return;
     }
     let alive = true;
@@ -722,14 +730,14 @@ export default function Seans() {
   useEffect(() => {
     if (!listId) {
       setItems([]);
-      setLoaded(false);
+      setLoadedListId(null);
       return;
     }
     return onSnapshot(
       collection(db, "lists", listId, "items"),
       (snap) => {
         setItems(snap.docs.map((d) => readItem(d.data())));
-        setLoaded(true);
+        setLoadedListId(listId);
       },
       () => setMsg("База не відповідає. Перевірте зʼєднання та правила доступу.")
     );
@@ -1285,6 +1293,19 @@ export default function Seans() {
             )}
           </div>
           {msg && <p className="sns-msg">{msg}</p>}
+
+          {loaded && (
+            <Recommendations
+              key={`${user.uid}:${listId}`}
+              user={user}
+              tickets={items.filter((item) => !item.watched).slice(0, 75).map((item) => ({
+                title: item.title?.slice(0, 160),
+                year: item.year,
+                category: catLabel(item.form, item.style),
+                genres: item.genres.slice(0, 3),
+              }))}
+            />
+          )}
 
           {panel && (
             <div className="sns-panel">
