@@ -66,7 +66,7 @@ export default function Recommendations({ user, items, categoryLabel }) {
           <input
             id="sns-recommend-question"
             className="sns-input"
-            placeholder="Наприклад, фільми з Джонні Деппом поза моєю касою"
+            placeholder="Запитайте своїми словами"
             maxLength={500}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}

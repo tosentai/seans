@@ -56,9 +56,9 @@ test("sends only recommendation fields to OpenRouter and returns its answer", as
     assert.equal(payload.model, "nvidia/nemotron-3.5-lightning:free");
     assert.deepEqual(JSON.parse(payload.messages[1].content), {
       question: "Що подивитися?",
-      queue: [{ title: "Віднесені привидами", year: "2001", category: "АНІМЕ-ФІЛЬМ", genres: ["фентезі"] }],
+      queue: [{ id: 1, title: "Віднесені привидами", year: "2001", category: "АНІМЕ-ФІЛЬМ", genres: ["фентезі"] }],
     });
-    return modelResponse({ person: null, scope: "inside", format: null, answer: "Віднесені привидами" });
+    return modelResponse({ person: null, scope: "inside", format: null, picks: [2, 1, 1] });
   });
 
   const response = await recommend(request({
@@ -73,7 +73,7 @@ test("sends only recommendation fields to OpenRouter and returns its answer", as
   }), settings);
 
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { answer: "Віднесені привидами" });
+  assert.deepEqual(await response.json(), { answer: "У черзі цієї каси\n1. «Віднесені привидами» (2001)" });
 });
 
 test("uses TMDB cast and excludes watched and legacy tickets for an actor request outside the library", async (context) => {
@@ -84,10 +84,12 @@ test("uses TMDB cast and excludes watched and legacy tickets for an actor reques
     }
     if (hostname === "openrouter.ai") {
       const payload = JSON.parse(options.body);
-      assert.equal(JSON.parse(payload.messages[1].content).requestedScope, "outside");
+      const { question, explicitScope } = JSON.parse(payload.messages[1].content);
+      if (question.includes("немає в моїй касі")) assert.equal(explicitScope, "outside");
+      else assert.equal(explicitScope, undefined);
       return modelResponse({
         person: "Johnny Depp",
-        scope: "inside",
+        scope: explicitScope ? "inside" : "outside",
         format: null,
         answer: "Форрест Гамп",
       });
@@ -109,20 +111,25 @@ test("uses TMDB cast and excludes watched and legacy tickets for an actor reques
     });
   });
 
-  const response = await recommend(request({
-    question: "підскажи шо подивитись з джоні депом, з того шо немає в моїй касі",
-    tickets: [{ title: "Форрест Гамп" }],
-    library: [
-      { tmdbId: 22, form: "movie", watched: true },
-      { title: "Едвард Руки ножиці", form: "movie" },
-      { tmdbId: 118, form: "series" },
-    ],
-  }), settings);
+  for (const question of [
+    "шо глянути з деппом? хочу щось нове для списку",
+    "підскажи шо подивитись з джоні депом, з того шо немає в моїй касі",
+  ]) {
+    const response = await recommend(request({
+      question,
+      tickets: [{ title: "Форрест Гамп" }],
+      library: [
+        { tmdbId: 22, form: "movie", watched: true },
+        { title: "Едвард Руки ножиці", form: "movie" },
+        { tmdbId: 118, form: "series" },
+      ],
+    }), settings);
 
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
-    answer: "Поза цією касою · Джонні Депп · за даними TMDB\n1. «Чарлі і шоколадна фабрика» (2005)",
-  });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      answer: "Поза цією касою · Джонні Депп · за даними TMDB\n1. «Чарлі і шоколадна фабрика» (2005)",
+    });
+  }
 });
 
 test("reports no confirmed actor match in the queue instead of repeating the model's guess", async (context) => {
@@ -140,11 +147,59 @@ test("reports no confirmed actor match in the queue instead of repeating the mod
   });
 
   const response = await recommend(request({
-    question: "Що є у касі з Джонні Деппом?",
+    question: "з того шо вже зберіг, є шось із деппом на вечір?",
     tickets: [{ title: "Дюна" }],
     library: [{ tmdbId: 438631, form: "movie" }, { tmdbId: 22, form: "movie", watched: true }],
   }), settings);
 
   assert.equal(response.status, 200);
   assert.match((await response.json()).answer, /У черзі цієї каси немає підтверджених/);
+});
+
+test("checks ordinary suggestions against the whole library when asked for something new", async (context) => {
+  context.mock.method(globalThis, "fetch", (url) => {
+    const { hostname, pathname, searchParams } = new URL(url);
+    if (hostname === "identitytoolkit.googleapis.com") {
+      return Response.json({ users: [{ localId: "user" }] });
+    }
+    if (hostname === "openrouter.ai") {
+      return modelResponse({
+        scope: "outside",
+        person: null,
+        format: "movie",
+        candidates: [
+          { title: "Paddington", year: 2014 },
+          { title: "Kiki's Delivery Service", year: 1989 },
+          { title: "Imaginary Film", year: 2022 },
+        ],
+      });
+    }
+    assert.equal(pathname, "/3/search/multi");
+    const title = searchParams.get("query");
+    if (title === "Paddington") {
+      return Response.json({
+        results: [{ id: 116149, media_type: "movie", title: "Пригоди Паддінгтона",
+          original_title: "Paddington", release_date: "2014-11-24" }],
+      });
+    }
+    if (title === "Kiki's Delivery Service") {
+      const displayTitle = searchParams.get("language") === "en-US" ? title : "Відьмина служба доставки";
+      return Response.json({
+        results: [{ id: 16859, media_type: "movie", title: displayTitle,
+          release_date: "1989-07-29" }],
+      });
+    }
+    return Response.json({ results: [] });
+  });
+
+  const response = await recommend(request({
+    question: "шо глянути легкого? хочу новий фільм до добірки",
+    tickets: [],
+    library: [{ tmdbId: 116149, form: "movie", watched: true }],
+  }), settings);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    answer: "Поза цією касою · за даними TMDB\n1. «Відьмина служба доставки» (1989)",
+  });
 });
